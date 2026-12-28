@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick and Shed: wool blankets woven to size</title>
+<meta name="description" content="A fictional weaving studio. Demo page for the ui-craft skill.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%2314171c' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* ---------- Tokens: neutrals, one accent, one type scale ---------- */
+:root {
+  --ink: #14171c; --muted: #56606a; --line: #d5dade; --control: #7d8790; --paper: #f3f5f6;
+  --accent: #2b3f9e; --accent-strong: #1f2f7c; --error: #b42318;
+  --t-small: .875rem; --t-body: 1rem; --t-1: 1.25rem; --t-3: 1.9375rem; --t-4: 2.4375rem; --t-5: 3.0625rem; --t-7: 4.75rem;
+  --cols: 4; --gap: 16px; --bar: 64px; --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (min-width: 1024px) { :root { --cols: 12; --gap: 24px; } }
+
+*, ::before, ::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: var(--ink); font: 400 var(--t-body)/1.5 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; padding: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Grid ---------- */
+.container { max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 640px) { .container { padding-inline: 32px; } }
+.grid-12 { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); }
+.col { grid-column: span var(--span-sm, 4); }
+@media (min-width: 1024px) { .col { grid-column: var(--start, auto) / span var(--span, 12); } }
+
+/* ---------- Type ---------- */
+h1 { font-size: var(--t-4); line-height: 1.1; letter-spacing: -.02em; }
+h2 { font-size: var(--t-3); line-height: 1.2; letter-spacing: -.015em; }
+h3 { font-size: var(--t-1); line-height: 1.4; }
+.lead { font-size: var(--t-1); line-height: 1.4; }
+.muted { color: var(--muted); }
+.small { font-size: var(--t-small); line-height: 1.43; }
+@media (min-width: 640px) { h1 { font-size: var(--t-5); line-height: 1.08; } }
+@media (min-width: 1024px) { h1 { font-size: var(--t-7); line-height: 1; letter-spacing: -.03em; } h2 { font-size: var(--t-5); line-height: 1.08; letter-spacing: -.02em; } }
+
+/* ---------- Micro interactions ---------- */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: 4px; text-decoration: none; font-weight: 600; cursor: pointer; transition: background-color .15s, border-color .15s, scale .15s; }
+.button:active { scale: .97; }
+.button-primary { background: var(--accent); color: #fff; }
+.button-primary:hover { background: var(--accent-strong); }
+.button-secondary { background: #fff; border-color: var(--control); }
+.button-secondary:hover { border-color: var(--ink); }
+.link { text-decoration: none; padding-block: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .28s var(--ease); }
+.link:hover, .link:focus-visible { background-size: 100% 1px; }
+
+/* ---------- Reveal: hidden only when the script runs ---------- */
+.js [data-reveal] { opacity: 0; translate: 0 22px; }
+.js [data-reveal].is-in { opacity: 1; translate: 0; transition: opacity .55s var(--ease), translate .55s var(--ease); transition-delay: calc(var(--i, 0) * 70ms + var(--after, 0ms)); }
+.word { display: inline-block; overflow: clip; vertical-align: bottom; padding-bottom: .24em; margin-bottom: -.24em; }
+.word > span { display: inline-block; animation: word .8s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(150ms + var(--i) * 55ms); }
+@keyframes word { from { transform: translateY(125%); } }
+
+/* ---------- Header ---------- */
+.bar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid transparent; transition: border-color .2s; }
+.bar.is-stuck { border-color: var(--line); }
+.bar .container { display: flex; align-items: center; height: var(--bar); gap: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: var(--t-1); font-weight: 600; letter-spacing: -.01em; text-decoration: none; }
+.brand svg { width: 20px; height: 20px; }
+@media (max-width: 639px) { .bar .wide { display: none; } }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; background: linear-gradient(100deg, var(--paper) 55%, #c9d0ea); }
+.hero > .container { position: relative; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.hero-canvas[data-ready] { opacity: 1; }
+.hero .grid-12 { min-height: calc(100svh - var(--bar)); align-content: start; padding-block: 48px; }
+.hero .lead { max-width: 33rem; margin-top: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+@media (min-width: 1024px) { .hero .grid-12 { min-height: clamp(560px, calc(100svh - var(--bar)), 860px); align-content: center; } }
+
+/* ---------- Sections ---------- */
+.section { padding-block: 80px; }
+.section .grid-12 { row-gap: 40px; }
+@media (min-width: 1024px) { .section { padding-block: 128px; } .section .grid-12 { row-gap: 56px; } }
+.cloth { display: block; width: 100%; height: auto; background: var(--paper); }
+
+/* ---------- Steps: stacked by default, sticky when there is room ---------- */
+.steps { background: var(--paper); }
+.steps .stage { padding-block: 80px; }
+.steps ol { margin-top: 40px; display: grid; gap: 48px; }
+.steps li p { margin: 4px 0 20px; max-width: 34rem; }
+.steps .rail { display: none; }
+@media (min-width: 1024px) and (max-height: 699px), (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+}
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .js .steps { height: 420vh; }
+  .js .steps .stage { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); padding: 0; display: flex; align-items: center; }
+  .js .steps .container { width: 100%; }
+  .js .steps .track { position: relative; min-height: 520px; }
+  .js .steps h2, .js .steps ol { width: calc((100% + var(--gap)) * 4 / 12 - var(--gap)); }
+  .js .steps ol { gap: 20px; position: static; }
+  .js .steps li { padding-left: 24px; color: var(--muted); transition: color .3s; }
+  .js .steps li p { margin: 2px 0 0; }
+  .js .steps li.is-active { color: var(--ink); }
+  .js .steps .rail { display: block; position: relative; margin-top: 40px; width: 2px; background: var(--line); }
+  .js .steps .rail::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: top; scale: 1 var(--p, 0); }
+  .js .steps .list { display: grid; }
+  .js .steps .list > * { grid-area: 1 / 1; }
+  .js .steps .cloth { position: absolute; top: 50%; translate: 0 -50%; left: calc((100% + var(--gap)) * 5 / 12); width: calc((100% + var(--gap)) * 7 / 12 - var(--gap)); opacity: 0; transition: opacity .3s; }
+  .js .steps li.is-active .cloth { opacity: 1; }
+}
+
+/* ---------- Weave picker ---------- */
+.weave { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.weave .frame { position: relative; display: block; overflow: hidden; outline: 1px solid var(--line); outline-offset: -1px; }
+.weave .cloth { transition: scale .4s var(--ease); }
+.weave:hover .cloth { scale: 1.06; }
+.weave .frame::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--ink); opacity: 0; transition: opacity .15s; }
+.weave[aria-pressed="true"] .frame::after { opacity: 1; }
+.weave .name { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: var(--t-1); line-height: 1.4; font-weight: 600; }
+.weave .tick { width: 20px; height: 20px; flex: none; scale: 0; transition: scale .2s var(--ease); }
+.weave[aria-pressed="true"] .tick { scale: 1; }
+
+/* ---------- Questions ---------- */
+.fold { border-bottom: 1px solid var(--line); }
+.fold:first-child { border-top: 1px solid var(--line); }
+.fold summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; font-size: var(--t-1); line-height: 1.4; list-style: none; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold p { max-width: 36rem; padding-bottom: 24px; }
+.plus { flex: none; width: 18px; height: 18px; transition: rotate .3s var(--ease); }
+.fold[open] .plus { rotate: 45deg; }
+@supports (interpolate-size: allow-keywords) {
+  .fold { interpolate-size: allow-keywords; }
+  .fold::details-content { height: 0; overflow: clip; opacity: 0; transition: height .3s var(--ease), opacity .2s, content-visibility .3s allow-discrete; }
+  .fold[open]::details-content { height: auto; opacity: 1; }
+}
+
+/* ---------- Order ---------- */
+.order { background: var(--paper); }
+.field label { display: block; margin-bottom: 8px; font-weight: 600; }
+.field input { width: 100%; height: 48px; padding: 0 14px; background: #fff; border: 1px solid var(--control); border-radius: 4px; transition: border-color .15s; }
+.field input:hover { border-color: var(--ink); }
+.field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.error { color: var(--error); margin-top: 8px; }
+.error:empty { display: none; }
+form .button { margin-top: 20px; }
+form [role="status"] { margin-top: 16px; }
+footer { padding-block: 40px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="container">
+  <a class="brand" href="#top"><svg viewBox="0 0 4 4" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2H0zM2 2h2v2H2z"/></svg>Pick and Shed</a>
+  <nav aria-label="Main" style="display:flex;gap:28px"><a class="link wide" href="#making">How it is made</a><a class="link" href="#weaves">Weaves</a><a class="link wide" href="#questions">Questions</a></nav>
+</div></header>
+
+<main id="top">
+  <section class="hero">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container"><div class="grid-12" data-hero-grid>
+      <div class="col" style="--span:7" data-hero-text>
+        <h1 data-split>Wool blankets woven to your measurements</h1>
+        <p class="lead" data-reveal style="--after:450ms">Choose a weave, give us a width and a length, and we thread the loom for that one blanket.</p>
+        <div class="actions" data-reveal style="--after:550ms"><a class="button button-primary" href="#order">Order free swatches</a><a class="button button-secondary" href="#making">See how it is made</a></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="steps" id="making"><div class="stage"><div class="container"><div class="track">
+    <h2>From bare loom to blanket</h2>
+    <div class="list"><ol>
+      <li class="is-active"><h3>Set the warp</h3><p>We cut the long threads to your length and tie each one to the loom.</p><svg class="cloth" data-cloth="twill" data-picks="0" role="img" aria-label="Undyed threads stretched on the loom, side by side"></svg></li>
+      <li><h3>Throw the first picks</h3><p>The shuttle carries dyed wool across. The pattern shows after a few rows.</p><svg class="cloth" data-cloth="twill" data-picks="8" role="img" aria-label="The first rows of blue wool crossing the threads"></svg></li>
+      <li><h3>Weave to length</h3><p>A two-metre blanket takes about 1,400 passes, all beaten by hand.</p><svg class="cloth" data-cloth="twill" data-picks="18" role="img" aria-label="Two thirds of the cloth woven in a diagonal pattern"></svg></li>
+      <li><h3>Wash and finish</h3><p>Warm water closes the weave. Then we twist the fringe and press the cloth.</p><svg class="cloth" data-cloth="twill" data-picks="28" role="img" aria-label="The finished cloth in a diagonal pattern"></svg></li>
+    </ol></div>
+  </div></div></div></section>
+
+  <section class="section" id="weaves"><div class="container"><div class="grid-12">
+    <h2 class="col" style="--span:6" data-reveal>Four weaves, one yarn</h2>
+    <p class="col lead muted" style="--span:5;--start:8;align-self:end" data-reveal>Pick the ones you want to touch. We post the swatches free of charge.</p>
+    <div class="col" style="--span:3;--span-sm:2" data-reveal><button class="weave" type="button" aria-pressed="false" data-name="Plain"><span class="frame"><svg class="cloth" data-cloth="plain" data-swatch aria-hidden="true"></svg></span><span class="name">Plain</span><span class="small muted">Light and crisp</span></button></div>
+    <div class="col" style="--span:3;--span-sm:2" data-reveal><button class="weave" type="button" aria-pressed="false" data-name="Twill"><span class="frame"><svg class="cloth" data-cloth="twill" data-swatch aria-hidden="true"></svg></span><span class="name">Twill</span><span class="small muted">Soft, falls in folds</span></button></div>
+    <div class="col" style="--span:3;--span-sm:2" data-reveal><button class="weave" type="button" aria-pressed="false" data-name="Herringbone"><span class="frame"><svg class="cloth" data-cloth="herringbone" data-swatch aria-hidden="true"></svg></span><span class="name">Herringbone</span><span class="small muted">Dense and warm</span></button></div>
+    <div class="col" style="--span:3;--span-sm:2" data-reveal><button class="weave" type="button" aria-pressed="false" data-name="Basket"><span class="frame"><svg class="cloth" data-cloth="basket" data-swatch aria-hidden="true"></svg></span><span class="name">Basket</span><span class="small muted">Open and thick</span></button></div>
+  </div></div></section>
+
+  <section class="section" id="questions" style="padding-top:0"><div class="container"><div class="grid-12">
+    <h2 class="col" style="--span:4" data-reveal>Before you order</h2>
+    <div class="col" style="--span:7;--start:6" data-reveal>
+      <details class="fold"><summary>How wide can a blanket be?<svg class="plus" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16" stroke="currentColor" stroke-width="1.5"/></svg></summary><p class="muted">Up to 160 cm in one piece. For anything wider we join two panels with a flat seam.</p></details>
+      <details class="fold"><summary>How long does it take?<svg class="plus" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16" stroke="currentColor" stroke-width="1.5"/></svg></summary><p class="muted">Three to five weeks, depending on the length and the weave.</p></details>
+      <details class="fold"><summary>Can I wash it at home?<svg class="plus" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16" stroke="currentColor" stroke-width="1.5"/></svg></summary><p class="muted">Yes, by hand in cool water. Dry it flat, away from the sun.</p></details>
+    </div>
+  </div></div></section>
+
+  <section class="section order" id="order"><div class="container"><div class="grid-12">
+    <div class="col" style="--span:6" data-reveal><h2>Feel the cloth first</h2><p class="lead muted" style="margin-top:16px" id="chosen">No weave chosen yet, so we will send all four.</p></div>
+    <form class="col" style="--span:5;--start:8" novalidate data-reveal>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error"><p class="error small" id="email-error"></p></div>
+      <button class="button button-primary" type="submit">Order free swatches</button>
+      <p role="status"></p>
+    </form>
+  </div></div></section>
+</main>
+<footer><div class="container small muted">Pick and Shed is a fictional studio. This page is a demo and sends nothing.</div></footer>
+
+<script>
+/* ---------- Cloth drawings: warp (pale) and weft (dyed) from a weave structure ---------- */
+const STRUCTURE = { /* true: the weft is on top */
+  plain: (x, y) => (x + y) % 2 === 0,
+  twill: (x, y) => (x + y) % 4 < 2,
+  herringbone: (x, y) => ((Math.floor(x / 7) % 2 ? x : 2799 - x) + y) % 4 < 2,
+  basket: (x, y) => (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0,
+};
+document.querySelectorAll("[data-cloth]").forEach((svg) => {
+  const swatch = "swatch" in svg.dataset, columns = swatch ? 28 : 42, rows = 28, s = 10;
+  const picks = swatch ? rows : Number(svg.dataset.picks), over = STRUCTURE[svg.dataset.cloth];
+  let warp = "", weft = "", top = "";
+  for (let x = 0; x < columns; x++) warp += `M${x * s + 1} 0h${s - 2}v${rows * s}h-${s - 2}z`;
+  for (let y = 0; y < picks; y++) {
+    weft += `M0 ${y * s + 1}h${columns * s}v${s - 2}H0z`;
+    for (let x = 0; x < columns; x++) if (!over(x, y)) top += `M${x * s + 1} ${y * s - .5}h${s - 2}v${s + 1}h-${s - 2}z`;
+  }
+  svg.setAttribute("viewBox", `0 0 ${columns * s} ${rows * s}`);
+  svg.innerHTML = `<path fill="#dfe3e6" d="M0 0h${columns * s}v${rows * s}H0z"/><path fill="#fbfcfc" d="${warp}"/><path fill="#2b3f9e" d="${weft}"/><path fill="#eef1f2" d="${top}"/>`;
+});
+
+/* ---------- Headline: the full sentence for screen readers, the split words for the eye ---------- */
+document.querySelectorAll("[data-split]").forEach((heading) => {
+  const text = heading.textContent;
+  const full = Object.assign(document.createElement("span"), { className: "sr-only", textContent: text });
+  const shown = document.createElement("span"); shown.setAttribute("aria-hidden", "true");
+  text.split(" ").forEach((word, i) => {
+    const clip = Object.assign(document.createElement("span"), { className: "word" }), inner = document.createElement("span");
+    inner.textContent = word; inner.style.setProperty("--i", i); clip.append(inner); shown.append(clip, " ");
+  });
+  heading.replaceChildren(full, shown);
+});
+
+/* ---------- Reveal once ---------- */
+const seen = new IntersectionObserver((entries) => {
+  entries.filter((e) => e.isIntersecting).forEach(({ target }, i) => {
+    target.style.setProperty("--i", Math.min(i, 6)); target.classList.add("is-in"); seen.unobserve(target);
+  });
+}, { rootMargin: "0px 0px -10% 0px" });
+document.querySelectorAll("[data-reveal]").forEach((e) => seen.observe(e));
+
+/* ---------- Scroll: header line and the sticky steps ---------- */
+const bar = document.querySelector(".bar"), steps = document.querySelector(".steps"), items = [...steps.querySelectorAll("li")];
+const rail = Object.assign(document.createElement("span"), { className: "rail" }); rail.setAttribute("aria-hidden", "true");
+let queued = false;
+function onScroll() {
+  queued = false;
+  bar.classList.toggle("is-stuck", scrollY > 8);
+  const box = steps.getBoundingClientRect(), room = box.height - innerHeight;
+  const p = room > 0 ? Math.min(Math.max((bar.offsetHeight - box.top) / room, 0), 1) : 0;
+  steps.style.setProperty("--p", p.toFixed(4));
+  const active = Math.min(items.length - 1, Math.floor(p * items.length));
+  items.forEach((e, i) => e.classList.toggle("is-active", i === active));
+}
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener("resize", onScroll);
+
+/* ---------- Weave picker and order form ---------- */
+const weaves = [...document.querySelectorAll(".weave")], chosen = document.getElementById("chosen");
+weaves.forEach((b) => {
+  b.querySelector(".name").insertAdjacentHTML("beforeend", '<svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10.500l4.500 4.500L17 5.500" stroke="currentColor" stroke-width="2.500"/></svg>');
+  b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    const names = weaves.filter((w) => w.getAttribute("aria-pressed") === "true").map((w) => w.dataset.name);
+    chosen.textContent = names.length ? `We will send: ${names.join(", ")}.` : "No weave chosen yet, so we will send all four.";
+  });
+});
+const form = document.querySelector("form"), email = form.elements.email, error = document.getElementById("email-error"), status = form.querySelector("[role=status]");
+const setError = (text) => { error.textContent = text; text ? email.setAttribute("aria-invalid", "true") : email.removeAttribute("aria-invalid"); };
+form.addEventListener("submit", (e) => {
+  e.preventDefault(); status.textContent = "";
+  if (!email.value.trim() || !email.validity.valid) { setError("Enter an address such as name@example.com"); email.focus(); return; }
+  setError(""); status.textContent = "Looks good. This is a demo, so nothing was sent.";
+});
+email.addEventListener("input", () => { if (email.validity.valid) setError(""); });
+
+/* ---------- Hero shader: a block weave, one block per grid column ---------- */
+const WEAVE = `precision highp float;
+uniform vec2 uResolution, uOrigin, uText, uLight;
+uniform float uDpr, uPitch, uTime, uScroll;
+const float THREADS = 8.;
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+/* 1 when the dyed weft is on top. Dyed blocks are weft-faced, pale blocks warp-faced. */
+float weftUp(vec2 id) {
+  vec2 b = floor(id / THREADS);
+  float dyed = step(mod(b.x + b.y * 2., 5.), 1.5), s = mod(id.x + id.y, 4.);
+  return mix(step(s, .5), step(s, 2.5), dyed);
+}
+void main() {
+  vec2 f = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uDpr;
+  vec2 t = (f - uOrigin) / uPitch * THREADS, id = floor(t), q = fract(t) - .5;
+
+  /* The shuttle: each row crosses the hero, one after the other. */
+  float row = id.y * uPitch / THREADS / 860., reach = (uTime - .25 - row * 1.7) / .7;
+  float laid = step(f.x / (uResolution.x / uDpr), reach);
+
+  /* Behind the text there are only bare, faint warp threads. Beside it (wide) or under it (narrow), each row of
+     dyed yarn starts at its own length, so the quiet area ends like the edge of real cloth. */
+  float beside = step(uText.x / (uResolution.x / uDpr), .75), rowTop = id.y * uPitch / THREADS;
+  float edge = uText.x + uPitch * (.15 + 1.1 * hash(id.y + 7.));
+  float open = mix(step(uText.y + uPitch * .3, rowTop), step(edge, f.x), beside);
+  laid *= open;
+  float up = weftUp(id) * laid;
+
+  float across = up > .5 ? q.y : q.x, along = up > .5 ? q.x : q.y;
+  vec2 next = id + (up > .5 ? vec2(sign(q.x), 0.) : vec2(0., sign(q.y)));
+  float dives = abs(weftUp(next) * laid - up) * open;
+
+  vec3 n = normalize(vec3(up > .5 ? vec2(dives * along, across * 1.5) : vec2(across * 1.5, dives * along), .75));
+  vec3 l = vec3(uLight - f, 240.); float near = exp(-dot(l.xy, l.xy) / 420000.); l = normalize(l);
+  float lit = max(dot(n, l), 0.), shine = pow(max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.), 24.);
+
+  float slub = hash(up > .5 ? id.y : id.x + 91.) - .5;
+  vec3 yarn = up > .5 ? vec3(.170, .250, .640) * (1. + slub * .35) : vec3(.885, .905, .920) * (1. + slub * .05);
+  float gap = smoothstep(.5, .36, abs(across)) * (1. - dives * smoothstep(.2, .5, abs(along)) * .45);
+  vec3 color = yarn * mix(.45, 1., gap) * (.86 + .24 * lit * near) + shine * near * .10;
+  color = mix(color, color * .82, uScroll);
+
+  vec3 paper = vec3(.953, .961, .965);
+  float x = (id.x + .5) * uPitch / THREADS + uOrigin.x, y = f.y;
+  float show = mix(smoothstep(uText.y, uText.y + uPitch * .8, y), smoothstep(uText.x - uPitch * .4, uText.x + uPitch, x), beside);
+  gl_FragColor = vec4(mix(mix(paper, color, .12), color, max(show, laid)), 1.);
+}`;
+const VERTEX = "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }";
+const UNIFORMS = ["uResolution", "uDpr", "uOrigin", "uPitch", "uText", "uLight", "uTime", "uScroll"];
+
+/** Draws `fragment` behind a hero, aligned to its grid. Returns a cleanup function. */
+function mountGridShader(canvas, { fragment, grid, text, intro = 3, maxDpr = 1.5 }) {
+  const zone = canvas.parentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl) return () => {};
+
+  let u = null, frame = 0, visible = true, width = 1, height = 1, last = 0;
+  const start = performance.now();
+  const light = { x: 0, y: 0, toX: 0, toY: 0 }, scroll = { now: 0, to: 0 };
+
+  function setup() {
+    const program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error("Hero shader:", gl.getShaderInfoLog(shader));
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(program, "a");
+    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    u = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]));
+    return true;
+  }
+
+  function draw(now = performance.now()) {
+    frame = 0;
+    if (!u) return;
+    const still = reduced.matches, time = still ? 1e3 : (now - start) / 1000;
+    const ease = still ? 1 : 1 - Math.exp(-Math.min(now - last, 50) / 160);
+    last = now;
+    light.x += (light.toX - light.x) * ease; light.y += (light.toY - light.y) * ease;
+    scroll.now += ((still ? 0 : scroll.to) - scroll.now) * ease;
+    gl.uniform2f(u.uLight, light.x, light.y); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScroll, scroll.now);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.dataset.ready = "";
+    /* Continue only while something still moves. */
+    const moving = Math.abs(light.toX - light.x) + Math.abs(light.toY - light.y) > .5 || Math.abs(scroll.to - scroll.now) > .002;
+    if (!still && (time < intro || moving)) request();
+  }
+  const request = () => { if (!frame && visible && u) frame = requestAnimationFrame(draw); };
+  const rest = () => { light.toX = width * .78; light.toY = height * .3; };
+
+  function measure() {
+    if (!u) return;
+    width = zone.clientWidth; height = zone.clientHeight;
+    const dpr = Math.min(devicePixelRatio, maxDpr);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const z = zone.getBoundingClientRect(), g = grid.getBoundingClientRect(), t = text.getBoundingClientRect(), css = getComputedStyle(grid);
+    const gap = parseFloat(css.columnGap) || 0, columns = css.gridTemplateColumns.split(" ").length;
+    gl.uniform2f(u.uResolution, canvas.width, canvas.height); gl.uniform1f(u.uDpr, dpr);
+    gl.uniform1f(u.uPitch, (g.width + gap) / columns);           /* one cell = one column + gutter */
+    gl.uniform2f(u.uOrigin, g.left - z.left - gap / 2, 0);       /* cell edges fall mid-gutter */
+    gl.uniform2f(u.uText, t.right - z.left, t.bottom - z.top);   /* the quiet area */
+    const first = !light.x; rest();
+    if (first) { light.x = light.toX; light.y = light.toY; }
+    cancelAnimationFrame(frame);
+    draw(); /* same callback as the resize, or the cleared canvas flashes */
+  }
+
+  const move = (e) => { if (e.pointerType === "touch" || reduced.matches) return; const z = zone.getBoundingClientRect(); light.toX = e.clientX - z.left; light.toY = e.clientY - z.top; request(); };
+  const leave = () => { rest(); request(); };
+  const onScroll = () => { if (reduced.matches) return; scroll.to = Math.min(Math.max(-zone.getBoundingClientRect().top / height, 0), 1); request(); };
+  const lost = (e) => { e.preventDefault(); u = null; cancelAnimationFrame(frame); frame = 0; delete canvas.dataset.ready; };
+  const restored = () => { if (setup()) measure(); };
+
+  if (!setup()) return () => {};
+  const resize = new ResizeObserver(measure); resize.observe(zone); resize.observe(text);
+  const screen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) request(); else { cancelAnimationFrame(frame); frame = 0; } }); screen.observe(zone);
+  const off = new AbortController(), { signal } = off;
+  zone.addEventListener("pointermove", move, { signal }); zone.addEventListener("pointerleave", leave, { signal });
+  addEventListener("scroll", onScroll, { passive: true, signal }); reduced.addEventListener("change", request, { signal });
+  canvas.addEventListener("webglcontextlost", lost, { signal }); canvas.addEventListener("webglcontextrestored", restored, { signal });
+  return () => { off.abort(); resize.disconnect(); screen.disconnect(); cancelAnimationFrame(frame); u = null; };
+}
+mountGridShader(document.querySelector(".hero-canvas"), { fragment: WEAVE, grid: document.querySelector("[data-hero-grid]"), text: document.querySelector("[data-hero-text]") });
+document.querySelector(".steps .list").prepend(rail);
+onScroll();
+</script>
+</body>
+</html>
